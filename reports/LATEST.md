@@ -1,60 +1,45 @@
-# AI Paper Digest — 2026-12-16
+# AI Paper Digest — 2026-12-19
 
 - 한국어 PDF 본문 요약 완료: **1편**
 - arXiv candidates retrieved: **150**
 - Scores represent **keyword relevance only**, not research quality.
 - 완료된 한국어 PDF 본문 요약만 표시합니다. 실패·미완료 결과는 저장하지 않습니다.
 
-## 1. ReSight: Agentic Tracking for Referring Video Object Segmentation
+## 1. Building Agentic Inference Platforms: The Case for Storage
 
-- arXiv: https://arxiv.org/abs/2612.25148
-- Published (UTC): 2026-12-15T18:59:39Z
+- arXiv: https://arxiv.org/abs/2612.29155
+- Published (UTC): 2026-12-17T17:06:47Z
 - Topics: LLM, Agent
 - Keyword relevance: 40/100
-- Authors: Ardalan Aryashad, Parsa Razmara, Tina Khezresmaeilzadeh, Sajjad Ghiasvand, Seyedarmin Azizi
+- Authors: Jonathan Terner, Lei Pan, Vasily Tarasov, Radu Stoica, Animesh Trivedi
 - Summary source: fulltext_llm_ko
-- PDF pages: 21
-
-제공된 논문 텍스트 전체를 바탕으로 작성한 구체적인 Markdown 요약입니다.
-
----
+- PDF pages: 26
 
 ## 연구 목적
-* 자연어 설명(referring expression)과 비디오가 주어졌을 때 각 프레임에서 대상의 픽셀 마스크를 예측하는 지시적 비디오 객체 세분화(Referring Video Object Segmentation, RVOS) 문제를 다룸 [p.1, p.2].
-* 대상의 움직임, 가려짐, 소멸, 재출현, 유사한 객체와의 상호작용 속에서 정체성(identity)을 유지하는 것을 목표로 함 [p.1, p.3].
-* 순차적(online) 추론 과정에서 트래커가 잘못
-된 객체를 추적하더라도, 원본 요청과 비교하여 오류를 인식하고 개입하는 감독(supervisor) 및 에이전트 메커니즘을 도입하는 것을 목적으로 함 [p.1, p.2].
+* AI 플랫폼 설계자들이 에이전틱 워크로드(agentic workloads)를 지원하기 위해 스토리지에 대해 던지는 질문(DRAM 외 추가 스토리지 필요성 및 용량, 스토리지 속도, 대역폭 요구사항, 에이전틱 워크로드에 도움이 되는 스토리지 특성)을 분석하는 것 [p. 1]
+* 에이전틱 추론을 위한 1차 용량 모델(first-order capacity model)을 개발하고, 스토리지 성능의 상·하한선을 분석하는 것 [p. 1]
+* 컴퓨팅(GPU)과 용량 간의 결합을 끊어내어 스토리지 계층을 일급(first-class) 리소스로 도입하는 아키텍처적 당위성을 주장하는 것 [p. 1, 5]
 
 ## 핵심 아이디어 및 방법
-* **ReSight 프레임워크:** 멀티모달 대형 언어 모델(MLLM)과 프롬프트 기반 비디오 트래커(SAM 2.1 Hiera Large)를 결합한, 학습이 필요 없는(training-free) 에이전트형 추적 프레임워크 [p.1, p.3].
-* **주요 도구 및 액션 (6가지):**
-  * `Initialize`: 비활성 트랙 시작 (양성 점 1개 사용) [p.4]
-  * `Refine`: 현재 마스크 보정 (대상당 최대 양성 점 3개, 음성 점 3개 사용) [p.4]
-  * `Reselect`: 트랙 상태를 대체하고 대상 재선택 (양성 점 1개 이상 사용) [p.4]
-  * `Keep`: 비어 있지 않은 마스크 수용 [p.4]
-  * `Absent`: 트랙을 지우고 빈 예측 생성 [p.4]
-  * `Uncertain`: 기존 트랙 유지 [p.4]
-* **편집 가능한 기록 메모리 (Editable Written Memory):** 마크다운 문서 형태의 노트로, 외형 단서, 방해꾼 설명, 불확실성 등을 기록하며 매 검사 응답마다 전체 교체 노트를 제공하여 에이전트가 이전 주장을 수정할 수 있게 함 [p.2, p.4, p.14].
-* **적응형 검사(Adaptive Inspection):** 불확실성, 객체 상호작용, 대상의 소멸/재출현 가능성에 따라 다음 검사 시점과 간격을 동적으로 조절함 [p.2, p.4, p.16].
+* **외부 공유 스토리지 계층 도입:** KV 캐시 등 추론 상태를 위한 외부 공유 티어(예: 분산 파일 시스템, NVMe 플래시, JBOD/JBOF 인클로저)를 인프라 설계의 일급 리소스로 도입 [p. 1, 4, 5]
+* **연산과 메모리 용량의 분리 (Decoupling):** 컴퓨팅 풋프린트를 건드리지 않고도 분산 스토리지를 통해 용량과 대역폭을 확장하며, 유휴 세션을 스토리지로 오프로딩하여 GPU 재연산 비용을 I/O 복원으로 대체 [p. 1, 4]
+* **분석적 용량 모델 (Analytical Capacity Model):** 1차 원리에 기반하여 상주 세션(resident sessions)과 전체 세션 집단 간의 용량 부족분(capacity deficit)을 수치화하고 사전 계획 지침 제공 [p. 6]
+* **Mamba 체크포인트 보존 정책 (Mamba Checkpoint Retention):** Dense 모드, 보존 간격(Retention Interval), Align 모드, Marconi 정책 등을 통해 Mamba-2 하이브리드 모델의 순환 상태(recurrent state)를 효율적으로 관리 [p. 25-26]
 
 ## 실험 및 주요 결과
-* **데이터셋:** ReasonVOS, MeViS, Long-RVOS [p.1, p.2]
-* **정량 결과 (J&F 메트릭):**
-  * **ReSight (GPT-6 Luna 기준):** ReasonVOS 79.6% J&F, MeViS 88.1% J&F, Long-RVOS 77.1% J&F [p.1, p.6]
-* **통제 연구 (Qwen3-VL-8B-Instruct 기준):**
-  * ReasonVOS에서 Full loop(전체 루프)가 Grounding-only(그라운딩 전용) 대비 J&F를 7.5%p (95% CI [2.7, 12.7]) 향상시킴 [p.8, p.18].
-  * ReasonVOS 전체 458개 표현식 평가에서 Full loop가 Grounding-only 대비 평균 8.2 포인트 향상 기록 (95% CI [4.1, 12.4]) [p.18].
-  * 초기 프레임 IoU가 0.5 미만인 어려운 사례(330개 표현)에서 Full loop는 25.1%, Grounding-only는 11.5%를 기록하여 13.6포인트 향상 (95% CI [9.2, 18.3]) [p.18].
-  * 언캡(uncapped) Long-RVOS 서브셋에서 적응형 검사는 55.5% J&F와 비디오당 23.9회 호출을 기록하여, 프레임 단위 검사(48.6% J&F, 비디오당 328.9회 호출) 대비 호출 수를 92.7% 줄이면서 더 높은 정확도를 달성함 [p.16].
+* **플릿 배포 용량 결손 (Capacity Deficit):** 활발히 토큰을 생성 중인 세션들만 유지하도록 사이징된 플릿은, 전체 세션 집단이 요구하는 상태의 **8%에서 31%**까지만 도달할 수 있으며 나머지는 DRAM 외의 티어(스토리지)에 의존해야 함 [p. 1, 6]
+* **레퍼런스 아키텍처 대비 한계:** 현재 NVIDIA 파트너 레퍼런스 아키텍처(2025)가 할당하는 가속기당 읽기 처리량은 에이전틱 플릿이 끌어낼 수 있는 수준보다 대략 **4배 낮음** [p. 1]
+* **모델별 용량 모델 적용 결과 (120,000 토큰 컨텍스트, 총 20,000개 세션, 5% HBM 상주 기준):**
+  * **MiniMax-M2 (GQA):** 작업 세트 554.3 TiB, 스토리지 부족분 503.1 TiB, 스토리지 부하는 2,847개 세션(14%) [p. 10]
+  * **GLM-5.3 (MLA):** 작업 세트 196.1 TiB, 스토리지 부족분 144.9 TiB, 스토리지 부하는 6,220개 세션(31%) [p. 10]
+* **데이터셋:** Claude Code 프록시 트레이스에서 파생된 WekaTrace 코퍼스(183개 세션, 44,990개 모델 요청) 및 시뮬레이션 데이터(20,000개 세션, 2.40억 토큰 규모) 활용 [p. 7, 20, 23-24]
 
 ## 한계 및 주의점
-* 노트와 동일 프레임 검토의 영향이 불확실할 수 있으며, 불필요한 개입이 발생할 경우 성능에 악영향을 줄 수 있음 [p.9].
-* 상한이 있는(capped) 비교 설정에서는 적응형 검사가 고정된 타이밍 대비 뚜렷한 우위를 확립하지 못함 [p.9].
-* 초기 프레임 IoU가 0.5 이상으로 이미 높은 경우(128개 표현), Full loop가 Grounding-only 대비 소폭 하락(−5.9 포인트, 95% CI [−12.0, 0.4])하는 경향이 관찰됨 [p.18].
+* 생산 엔진(Production engines)이 사용하는 추가적인 메커니즘들(예: GLM과 DeepSeek 등이 사용하는 데이터 병렬 어텐션 등)은 모델링되지 않았음 [p. 22]
+* 본문에 제시된 분석은 특정 가정(예: 5% 상주율, 세션당 120,000 토큰 고정 등)을 기반으로 하므로 워크로드 특성에 따라 결과가 달라질 수 있음 [p. 6, 7, 18]
 
 ## AI 엔지니어 관점에서 볼 점
-* 태스크 전용 학습(task-specific training) 없이 기존 MLLM(GPT-6 Luna, Qwen3-VL-8B)과 최신 VOS 트래커(SAM 2.1)를 API 및 구조화된 JSON 스키마를 통해 조합하는 **Training-free Agentic Framework** 설계 패턴을 참고할 수 있음 [p.3, p.5].
-* 매 호출마다 텍스트 노트(Written memory)를 갱신하게 하여 에이전트가 장기 비디오 추적에서 정체성(identity)을 기억하고 교정하도록 유도하는 방식은 메모리가 제한된 LLM 에이전트 시스템에 유용한 아키텍처 패턴임 [p.2, p.4].
-* 비용(모델 호출 횟수)과 정확도 간의 균형을 잡기 위해 프레임 단위의 고정 주기 검사 대신 **적응형 검사(Adaptive inspection)**를 도입하여 API 호출 비용을 대폭 절감하면서도 성능을 유지한 점은 실무 시스템 도입 시 시사하는 바가 큼 [p.9, p.16].
+* 에이전틱 워크로드는 수 십~수 백 턴과 대규모 문맥(20만~200만 토큰)이 누적되고, GPU 비활성 상태가 수 시간~수 일 동안 지속될 수 있으므로 기존 HBM/DRAM 중심의 메모리 관리에서 벗어나 NVMe 기반의 외부 공유 스토리지 계층을 필수로 고려해야 한다 [p. 3, 4].
+* 스토리지 계층은 단순한 백업을 넘어, 프리필(prefill) 연산 비용을 캐시 검색(cache retrieval)으로 대체하고 분리형 프리필/디코드 아키텍처 간 상태를 공유하는 핵심 인프라로 설계되어야 한다 [p. 5, 14, 15].
 
-**한문장 핵심 정리:** ReSight는 학습 과정 없이 멀티모달 대형 언어 모델에 시각적 추적 도구와 편집 가능한 메모리를 결합하여, 동적이고 긴 비디오 환경에서도 적응형 검사를 통해 객체 정체성을 유지하고 세분화 성능을 높이는 에이전트 프레임워크이다 [p.1, p.2, p.3].
+에이전틱 워크로드에서 누적되는 방대한 KV 캐시와 순환 상태를 효율적으로 관리하기 위해, 외부 공유 스토리지를 일급 인프라 계층으로 도입하여 컴퓨팅과 용량의 결합을 분리해야 한다.
